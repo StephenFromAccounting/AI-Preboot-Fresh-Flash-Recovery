@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Preboot Fresh Flash Recovery</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#151a21; --panel2:#1b2129; --line:#262e39; --text:#e6e9ee; --dim:#8b95a3;
+    --flash:#3ef0c0; --flash-ink:#04241c; --warn:#ffb547; --bad:#ff6b6b; --ok:#5fd38d;
+    --radius:12px; --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:8px 12px}
+  button:hover{border-color:#3a4554}
+  button.primary{background:var(--flash);color:var(--flash-ink);border-color:var(--flash);font-weight:650}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--flash) 50%,transparent);border-color:transparent}
+
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{display:flex;flex-direction:column;min-width:0}
+  .brand b{font-size:17px;letter-spacing:.2px}
+  .brand b span{color:var(--flash)}
+  .brand small{color:var(--dim);font-size:12px;font-style:italic}
+  .chips{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}
+  .chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .chip.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+  .chip.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+  .chip.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+
+  main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;height:calc(100% - 66px)}
+  aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .tabs{display:flex;gap:4px;padding:10px 10px 0}
+  .tabs button{flex:1;border:none;background:none;color:var(--dim);border-radius:8px 8px 0 0;padding:9px 4px;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--text);border-bottom-color:var(--flash)}
+  .pane{overflow:auto;padding:12px;display:none;flex:1}
+  .pane.on{display:block}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+  .card h4{margin:0 0 4px;font-size:14px;display:flex;gap:8px;align-items:center}
+  .card p{margin:0 0 10px;color:var(--dim);font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  .risk{font-size:11px;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.4px}
+  .risk.read{background:#16352a;color:var(--ok)} .risk.change{background:#3b2e14;color:var(--warn)}
+  .risk.destructive{background:#3e1a1d;color:var(--bad)}
+  .missing{opacity:.55}
+  .lic{font-size:11px;color:var(--dim)}
+  .cat{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 8px}
+
+  section.chat{display:flex;flex-direction:column;min-height:0}
+  #feed{flex:1;overflow:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+  .msg{max-width:780px;padding:11px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+  .msg.user{align-self:flex-end;background:#1f3b34;border:1px solid #2b5247}
+  .msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+  .msg.ai::before{content:"Fresh Flash";display:block;font-size:11px;color:var(--flash);margin-bottom:4px;letter-spacing:.4px}
+  .act{align-self:flex-start;font:12px var(--mono);color:var(--dim);padding:0 4px}
+  details.res{align-self:stretch;background:var(--panel);border:1px solid var(--line);border-radius:10px;max-width:900px}
+  details.res summary{padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:center}
+  details.res pre{margin:0;padding:10px 12px;border-top:1px solid var(--line);font:12.5px/1.5 var(--mono);white-space:pre-wrap;max-height:420px;overflow:auto}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.run{background:var(--warn);animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .empty{margin:auto;text-align:center;color:var(--dim);max-width:420px}
+  .empty h2{color:var(--text);margin:0 0 8px;font-size:20px}
+  .composer{border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;align-items:flex-end}
+  .composer textarea{resize:none;height:46px;max-height:160px}
+  .suggest{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .suggest button{font-size:13px}
+
+  dialog{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:16px;padding:0;max-width:520px;width:calc(100% - 32px)}
+  dialog::backdrop{background:#000a}
+  .dlg{padding:20px}
+  .dlg h3{margin:0 0 6px}
+  .dlg code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:12px var(--mono);margin:10px 0;word-break:break-all}
+  .dlg .row{justify-content:flex-end;margin-top:14px}
+  .stripe{height:5px;border-radius:16px 16px 0 0}
+  .stripe.change{background:var(--warn)} .stripe.destructive{background:var(--bad)} .stripe.secret{background:var(--flash)}
+
+  @media (max-width:820px){
+    main{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:calc(100% - 66px)}
+    aside{border-right:none;border-bottom:1px solid var(--line);max-height:46vh}
+    #feed{min-height:50vh}
+    .chips{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <b>AI Preboot <span>Fresh Flash</span> Recovery</b>
+    <small id="tagline">Everything comes from something.</small>
+  </div>
+  <div class="chips">
+    <span class="chip" id="chip-platform">…</span>
+    <span class="chip" id="chip-brain">AI: …</span>
+    <span class="chip warn" id="chip-dry" hidden>DRY RUN</span>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="checks">Checks</button>
+      <button data-tab="fix">Fix</button>
+      <button data-tab="tools">Tools</button>
+      <button data-tab="job">Job</button>
+    </div>
+    <div class="pane on" id="pane-checks"></div>
+    <div class="pane" id="pane-fix"></div>
+    <div class="pane" id="pane-tools"></div>
+    <div class="pane" id="pane-job">
+      <div class="card">
+        <h4>Job name</h4>
+        <div class="row"><input id="job-label" placeholder="Customer / device"><button id="job-save">Save</button></div>
+      </div>
+      <div class="card">
+        <h4>Add to report</h4>
+        <textarea id="note" rows="3" placeholder="e.g. Reseated RAM, machine now POSTs"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button class="grow" data-note="finding">As finding</button>
+          <button class="grow" data-note="action">As action</button>
+        </div>
+      </div>
+      <div class="card">
+        <h4>Report so far</h4>
+        <div id="report-preview" class="lic"></div>
+        <div class="row" style="margin-top:10px"><button class="primary grow" id="open-report">Open service report</button></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="chat">
+    <div id="feed">
+      <div class="empty" id="empty">
+        <h2>What's wrong with it?</h2>
+        <div>Describe the problem, run a check from the left, or send a photo of the error screen.</div>
+        <div class="suggest">
+          <button data-say="Blue screens on startup. Find out why.">Blue screens on startup</button>
+          <button data-say="Running really slow. Check the disk and hardware.">Running slow</button>
+          <button data-say="Won't boot at all. What can you see?">Won't boot</button>
+          <button data-say="Back up the customer's files first.">Back up files</button>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <input type="file" id="photo" accept="image/png,image/jpeg,image/webp" capture="environment" hidden>
+      <button id="photo-btn" title="Send a photo">📷</button>
+      <textarea id="input" placeholder="Describe the problem…"></textarea>
+      <button class="primary" id="send">Send</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><div class="stripe" id="dlg-stripe"></div><div class="dlg">
+  <h3 id="dlg-title"></h3><div id="dlg-desc" class="lic" style="font-size:13px"></div>
+  <code id="dlg-cmd"></code>
+  <div id="dlg-phrase-wrap"><label class="lic" id="dlg-phrase-label"></label><input id="dlg-input" autocomplete="off"></div>
+  <div class="row"><button id="dlg-no">Decline</button><button class="primary" id="dlg-yes">Approve</button></div>
+</div></dialog>
+
+<script>
+"use strict";
+const TOKEN = new URLSearchParams(location.search).get("token") || "";
+const $ = s => document.querySelector(s);
+const feed = $("#feed");
+let state = null, lastEvent = 0, approvalQueue = [], showing = null;
+const jobs = {};
+
+const TAGLINES = [
+  "Everything comes from something.",
+  "Fresh and flashy. All original code.",
+  "They will never be you.",
+  "Some ideas deserve a second draft.",
+  "Inspired by an old friend's idea. We just finished it.",
+  "Built from scratch. Some of us read the licence first.",
+  "No trade secrets were harmed in the making of this USB.",
+];
+$("#tagline").textContent = TAGLINES[Math.floor(Math.random() * TAGLINES.length)];
+
+async function api(path, body, opts = {}) {
+  const r = await fetch(path, {
+    method: body === undefined ? "GET" : "POST",
+    headers: { "X-Token": TOKEN, ...(opts.raw ? { "Content-Type": opts.type } : { "Content-Type": "application/json" }) },
+    body: body === undefined ? undefined : (opts.raw ? body : JSON.stringify(body)),
+  });
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return opts.text ? r.text() : r.json();
+}
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+}
+const risk = r => el("span", { class: "risk " + r }, r);
+
+function add(node) {
+  $("#empty")?.remove();
+  feed.append(node);
+  feed.scrollTop = feed.scrollHeight;
+}
+
+/* ---------- side panels ---------- */
+function renderChecks() {
+  const p = $("#pane-checks"); p.replaceChildren();
+  p.append(el("div", { class: "cat" }, "Read-only, safe to run any time"));
+  for (const c of state.probes) {
+    p.append(el("div", { class: "card" },
+      el("h4", {}, c.name.replaceAll("_", " ")),
+      el("p", {}, c.description),
+      el("button", { onclick: () => run("/api/probe", { name: c.name }) }, "Run check")));
+  }
+}
+
+function renderFix() {
+  const p = $("#pane-fix"); p.replaceChildren();
+  p.append(el("div", { class: "cat" }, "Targets: " + (state.targets.join(", ") || "none detected yet — run the disks check")));
+  for (const a of state.repairs) {
+    const sel = el("select", {}, state.targets.map(t => el("option", { value: t }, t)));
+    p.append(el("div", { class: "card" },
+      el("h4", {}, a.action.replaceAll("_", " "), risk(a.risk)),
+      el("p", {}, a.description),
+      el("div", { class: "row" }, el("div", { class: "grow" }, sel),
+        el("button", { disabled: !state.targets.length, onclick: () => run("/api/repair", { action: a.action, target: sel.value }) }, "Run"))));
+  }
+}
+
+function renderTools() {
+  const p = $("#pane-tools"); p.replaceChildren();
+  const cats = {};
+  for (const t of state.tools) (cats[t.category] ||= []).push(t);
+  for (const [cat, list] of Object.entries(cats)) {
+    p.append(el("div", { class: "cat" }, cat));
+    for (const t of list) {
+      const sel = el("select", {}, t.presets.map(x => el("option", { value: x }, x)));
+      p.append(el("div", { class: "card" + (t.installed ? "" : " missing") },
+        el("h4", {}, t.name, risk(t.risk)),
+        el("p", {}, t.description),
+        t.license ? el("div", { class: "lic" }, "Licence: " + t.license + (t.license_note ? " — " + t.license_note : "")) : null,
+        el("div", { class: "row", style: "margin-top:8px" },
+          t.presets.length > 1 ? el("div", { class: "grow" }, sel) : el("div", { class: "grow lic" }, t.installed ? "" : "Not on this drive"),
+          el("button", { disabled: !t.installed, onclick: () => run("/api/tool", { id: t.id, preset: sel.value || "open" }) },
+            t.kind === "gui" ? "Open" : "Run"))));
+    }
+  }
+}
+
+function renderJob() {
+  $("#job-label").value = state.case.label === "Unnamed job" ? "" : state.case.label;
+  const f = state.case.findings, a = state.case.actions;
+  $("#report-preview").replaceChildren(
+    el("div", {}, `${f.length} finding(s), ${a.length} action(s)`),
+    el("div", {}, state.case.saving ? "Saving to " + state.case.folder : "Drive is read-only: not saving"));
+}
+
+function renderHeader() {
+  const names = { windows: "Windows / WinPE", linux: "Linux live", mac: "macOS assist" };
+  $("#chip-platform").textContent = names[state.platform] || state.platform;
+  const b = $("#chip-brain");
+  b.textContent = "AI: " + (state.brain === "ready" ? (state.vision ? "ready + vision" : "ready") : state.brain.split(":")[0]);
+  b.className = "chip " + (state.brain === "ready" ? "ok" : state.brain === "loading" ? "warn" : "bad");
+  b.title = state.brain;
+  $("#chip-dry").hidden = !state.dry_run;
+}
+
+async function refresh() {
+  state = await api("/api/state");
+  renderHeader(); renderChecks(); renderFix(); renderTools(); renderJob();
+  for (const r of state.approvals) queueApproval(r);
+}
+
+/* ---------- actions ---------- */
+async function run(path, body) {
+  try { await api(path, body); } catch (e) { add(el("div", { class: "act" }, "⚠ " + e.message)); }
+}
+
+async function send(text) {
+  text = (text ?? $("#input").value).trim();
+  if (!text) return;
+  $("#input").value = "";
+  await run("/api/chat", { text });
+}
+
+/* ---------- events ---------- */
+function resultCard(ev) {
+  const r = ev.result || {};
+  const body = r.output ?? JSON.stringify(r.summary ?? r, null, 2);
+  const card = jobs[ev.job];
+  const dot = el("span", { class: "dot " + (r.ok ? "ok" : "bad") });
+  const summary = el("summary", {}, dot, el("span", { class: "grow" }, ev.label),
+    el("span", { class: "lic" }, r.ok ? (r.dry_run ? "dry run" : "done") : (r.error ? "failed" : "finished")));
+  const det = el("details", { class: "res", open: !r.ok || !!r.summary }, summary,
+    el("pre", {}, r.error ? r.error + (r.hint ? "\n\n" + r.hint : "") : body));
+  card ? card.replaceWith(det) : add(det);
+}
+
+function handle(ev) {
+  switch (ev.kind) {
+    case "user": add(el("div", { class: "msg user" }, ev.image ? "📷 photo" + (ev.text ? " — " + ev.text : "") : ev.text)); break;
+    case "assistant": add(el("div", { class: "msg ai" }, ev.text)); refreshSoon(); break;
+    case "activity": add(el("div", { class: "act" }, ev.text.trim())); break;
+    case "busy":
+      if (ev.label === "chat" || ev.label === "photo") break;
+      jobs[ev.job] = el("details", { class: "res" }, el("summary", {}, el("span", { class: "dot run" }), ev.label));
+      add(jobs[ev.job]); break;
+    case "result":
+      if (ev.label !== "chat" && ev.label !== "photo") resultCard(ev);
+      else if (!ev.result.ok) add(el("div", { class: "act" }, "⚠ " + ev.result.error));
+      refreshSoon(); break;
+    case "approval": queueApproval(ev.request); break;
+    case "approval_closed":
+      approvalQueue = approvalQueue.filter(r => r.id !== ev.id);
+      if (showing && showing.id === ev.id) { $("#dlg").close(); showing = null; nextApproval(); }
+      break;
+  }
+}
+
+let refreshTimer;
+function refreshSoon() { clearTimeout(refreshTimer); refreshTimer = setTimeout(refresh, 400); }
+
+async function poll() {
+  for (;;) {
+    try {
+      const { events } = await api("/api/events?after=" + lastEvent);
+      for (const ev of events) { lastEvent = ev.id; handle(ev); }
+    } catch (e) { await new Promise(r => setTimeout(r, 2000)); }
+  }
+}
+
+/* ---------- approvals ---------- */
+function queueApproval(req) {
+  if (approvalQueue.some(r => r.id === req.id) || (showing && showing.id === req.id)) return;
+  approvalQueue.push(req); if (!showing) nextApproval();
+}
+function nextApproval() {
+  const req = approvalQueue.shift(); if (!req) return;
+  showing = req;
+  const secret = req.kind === "secret";
+  $("#dlg-stripe").className = "stripe " + (secret ? "secret" : req.risk);
+  $("#dlg-title").textContent = secret ? req.name : `Approve: ${req.name}`;
+  $("#dlg-desc").textContent = secret ? "Typed here only. The AI never sees this." : `${req.risk.toUpperCase()} — ${req.description}`;
+  $("#dlg-cmd").textContent = req.command || ""; $("#dlg-cmd").hidden = !req.command;
+  const needInput = secret || !!req.phrase;
+  $("#dlg-phrase-wrap").hidden = !needInput;
+  $("#dlg-input").value = ""; $("#dlg-input").type = secret ? "password" : "text";
+  $("#dlg-phrase-label").textContent = secret ? "" : `Type "${req.phrase}" to continue`;
+  $("#dlg-yes").textContent = secret ? "Unlock" : "Approve";
+  $("#dlg").showModal();
+  if (needInput) $("#dlg-input").focus();
+}
+async function answer(yes) {
+  const req = showing; if (!req) return;
+  const typed = $("#dlg-input").value;
+  const text = !yes ? "" : (req.kind === "secret" || req.phrase) ? typed : "yes";
+  $("#dlg").close(); showing = null;
+  await run("/api/answer", { id: req.id, answer: text });
+  nextApproval();
+}
+$("#dlg-yes").onclick = () => answer(true);
+$("#dlg-no").onclick = () => answer(false);
+$("#dlg").addEventListener("cancel", e => { e.preventDefault(); answer(false); });
+
+/* ---------- wiring ---------- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + b.dataset.tab));
+});
+document.querySelectorAll("[data-say]").forEach(b => b.onclick = () => send(b.dataset.say));
+$("#send").onclick = () => send();
+$("#input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+$("#photo-btn").onclick = () => $("#photo").click();
+$("#photo").onchange = async () => {
+  const f = $("#photo").files[0]; if (!f) return;
+  const q = $("#input").value.trim(); $("#input").value = "";
+  try { await api("/api/image?q=" + encodeURIComponent(q), await f.arrayBuffer(), { raw: true, type: f.type }); }
+  catch (e) { add(el("div", { class: "act" }, "⚠ " + e.message)); }
+  $("#photo").value = "";
+};
+$("#job-save").onclick = () => run("/api/case", { label: $("#job-label").value }).then(refresh);
+document.querySelectorAll("[data-note]").forEach(b => b.onclick = async () => {
+  await run("/api/note", { text: $("#note").value, kind: b.dataset.note }); $("#note").value = ""; refresh();
+});
+$("#open-report").onclick = async () => {
+  try {
+    const html = await api("/api/report", undefined, { text: true });
+    const w = window.open("", "_blank");
+    if (w) { w.document.write(html); w.document.close(); } else add(el("div", { class: "act" }, "Report saved to the Cases folder."));
+  } catch (e) { add(el("div", { class: "act" }, "⚠ " + e.message)); }
+};
+
+if (!TOKEN) document.body.replaceChildren(el("div", { class: "empty", style: "margin-top:20vh" },
+  el("h2", {}, "Missing access token"), "Open the full address shown on the repair console."));
+else { refresh().catch(e => add(el("div", { class: "act" }, "⚠ " + e.message))); poll(); setInterval(() => refresh().catch(() => {}), 15000); }
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+# Fresh Flash Linux live system: Debian 13 "trixie" packages
+# Base / boot
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+sudo
+locales
+console-setup
+keyboard-configuration
+
+# Interface: kiosk compositor + browser showing the Fresh Flash web interface
+cage
+firefox-esr
+foot
+fonts-dejavu
+fonts-noto-color-emoji
+
+# GPU acceleration for the AI (Vulkan via Mesa) + tools to see it
+mesa-vulkan-drivers
+libvulkan1
+vulkan-tools
+libgomp1
+
+# Agent runtime
+python3
+
+# Hardware checks
+smartmontools
+nvme-cli
+lm-sensors
+pciutils
+usbutils
+dmidecode
+htop
+
+# Disks, file systems, rescue
+gddrescue
+testdisk
+dislocker
+ntfs-3g
+exfatprogs
+dosfstools
+e2fsprogs
+gparted
+gnome-disk-utility
+baobab
+rsync
+efibootmgr
+
+# Malware scan (report only)
+clamav
+
+# Networking (incl. Wi-Fi)
+network-manager
+iputils-ping
+wpasupplicant
+
+# Firmware for common hardware (Wi-Fi, GPUs, network)
+firmware-linux-free
+firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-amd-graphics
+firmware-atheros
+firmware-brcm80211

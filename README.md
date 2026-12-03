@@ -117,3 +117,69 @@ versions freely; just keep the file name in `path` matching.
 **Licences matter for paid work.** WizTree and the free HWiNFO64 are personal-use only. WizTree
 is left out; HWiNFO64 is listed but flagged for when you own a Pro licence. Anything marked
 "(not checked)" in the manifest: read its licence before charging customers.
+
+## 3. The code
+
+All new, fresh code, written from scratch for Fresh Flash.
+
+### Repository layout
+
+```
+freshflash/
+├── app/
+│   ├── freshflash.py         entry point: picks web or console, starts the AI
+│   ├── ui/index.html         the interface (one file, no frameworks)
+│   └── wl/                   the assistant
+│       ├── session.py        one repair job: checks, tools, repairs, AI, case file
+│       ├── server.py         local web server, access token, approvals, events
+│       ├── brain.py          llama-server launcher + AI tool-call loop
+│       ├── toolbox.py        tool manifests, approval gate, tool runner
+│       ├── probes*.py        read-only checks for Windows / Linux / macOS
+│       ├── repairs*.py       repairs and rescues for Windows / Linux / macOS
+│       ├── parsers.py        turns SMART JSON into a short verdict
+│       ├── vision.py         screenshots and photos for the AI
+│       ├── casefile.py       journal + service report
+│       ├── menu.py           numbered manual mode
+│       ├── config.py         settings.toml loading, per-OS overrides
+│       └── platform.py       picks the Windows / Linux / Mac implementation
+├── config/                   settings.toml, toolbox-windows/linux/mac.toml
+├── drive/                    launch.cmd, launch.sh, ventoy/ (menu + theme)
+├── build/
+│   ├── prepare_drive.py      fills the USB stick (Windows, Mac or Linux)
+│   ├── windows/Build-WinPE.ps1
+│   └── linux/                live-build config, Docker wrapper, kiosk start scripts
+├── docs/SETUP.md             downloads, building, testing checklist
+└── tests/                    unit + web interface tests
+```
+
+### Working on it
+
+```sh
+python -m unittest discover tests                       # 23 tests, any OS
+python app/freshflash.py --manual --dry-run             # interface with no AI, nothing really runs
+python app/freshflash.py --check                        # what's missing for this OS
+```
+
+The app uses only Python's standard library (3.11+), so there's no `pip install` anywhere.
+
+### Status
+
+- **Tested here** (Linux, Python 3.13, 23 tests):
+  - the web interface, including the token, chat, notes, and approvals round-tripping through the browser
+  - the AI tool loop against a fake model server, with platform-specific tools and vision hand-off
+  - repair targeting rules on all three systems; the BitLocker key stays hidden
+  - SMART parsing, manifests and settings for all three systems
+- **Not tested yet** (needs real hardware or VMs):
+  - both ISO builds
+  - WinPE and Linux boot through Ventoy
+  - llama-server inside WinPE
+  - Firefox kiosk under cage
+  - GUI tools appearing in the kiosk
+  - Mac assist mode on a real Mac
+  - the Ventoy theme
+
+  `docs/SETUP.md` has a checklist for each.
+
+## Licence
+
+MIT for this project's own code (see `LICENSE`). Every tool keeps its own licence.

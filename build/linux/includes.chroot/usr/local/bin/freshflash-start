@@ -1,0 +1,50 @@
+#!/bin/bash
+# Finds the Fresh Flash USB stick and starts the agent (as root, in the background).
+# Called from the live user's login on tty1.  Usage:
+#   freshflash-start            start web interface (kiosk) and write its URL to /run/freshflash/url
+#   freshflash-start --console  text console in this terminal instead
+set -u
+RUN=/run/freshflash
+mkdir -p "$RUN"
+
+find_drive() {
+  # Already mounted somewhere (Ventoy can expose its data partition after boot)?
+  for mp in $(findmnt -rn -o TARGET); do
+    [ -f "$mp/FreshFlash/launch.sh" ] && { echo "$mp"; return 0; }
+  done
+  # Otherwise try every exFAT / FAT / NTFS partition.
+  while read -r dev fstype; do
+    case "$fstype" in exfat|vfat|ntfs) ;; *) continue ;; esac
+    mp="$RUN/usb-$(basename "$dev")"
+    mkdir -p "$mp"
+    if mount "$dev" "$mp" 2>/dev/null; then
+      [ -f "$mp/FreshFlash/launch.sh" ] && { echo "$mp"; return 0; }
+      umount "$mp"
+    fi
+  done < <(lsblk -rpno NAME,FSTYPE)
+  return 1
+}
+
+DRIVE="$(find_drive)" || {
+  echo "Fresh Flash drive not found. Plug it in and run: sudo freshflash-start"
+  exit 1
+}
+echo "[boot] Fresh Flash drive: $DRIVE"
+
+if [ "${1:-}" = "--console" ]; then
+  exec python3 "$DRIVE/FreshFlash/app/freshflash.py" --ui console
+fi
+
+# GUI tools launched by the agent should appear inside the live user's kiosk session.
+TECH_UID="$(id -u tech 2>/dev/null || echo 1000)"
+export XDG_RUNTIME_DIR="/run/user/$TECH_UID" WAYLAND_DISPLAY=wayland-0
+export FRESHFLASH_URL_FILE="$RUN/url"
+rm -f "$FRESHFLASH_URL_FILE"
+setsid nohup python3 "$DRIVE/FreshFlash/app/freshflash.py" --kiosk >"$RUN/agent.log" 2>&1 &
+
+for _ in $(seq 1 30); do
+  [ -s "$FRESHFLASH_URL_FILE" ] && { chmod 0644 "$FRESHFLASH_URL_FILE"; exit 0; }
+  sleep 1
+done
+echo "The agent didn't start; see $RUN/agent.log"
+exit 1

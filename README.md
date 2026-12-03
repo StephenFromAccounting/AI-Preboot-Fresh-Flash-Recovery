@@ -216,11 +216,36 @@ personnel", just free.
   Reverse-engineering is pointless anyway: the source is right here, unminified, with comments.
 * **Trade Secret:** none. Our "secret method for putting an AI on a recovery stick" is printed
   above, step by step, in plain English. Hard to keep a secret that has an installation guide.
-* **Our policy:** we don't steal people's ideas or their code. Every line here was written
-  fresh. We didn't need to borrow anything, and we didn't.
 
 Every third-party tool you add keeps its own licence. Check the ones marked "(not checked)" in
 the tool lists before charging customers.
+
+### 🤝 Our Policy (it's a big one)
+
+Mr S and I had sleepless nights on this. It seems only one of us remembers how much coffee we
+drank and how late we went to bed. Sometimes the baby was crying, and I couldn't take that sound
+for long stretches. All the best to all the parents out there.
+
+Long story short: I'm the one saying it. Mr S and I put the original idea together, an all-in-one
+recovery stick, and Mr S decided to commit. Literally. I'm also aware that some of Mr S's code
+doesn't quite work. Not that I'm going to tell him which part.
+
+My policy in life is **honour, respect, and rewarding people for the work they put in.** And if
+I'm being honest, my personal policy goes one step further: if the work has already been done for
+free but your name was never put on it, make it better and put it on the internet for free.
+
+I don't have an issue with people. But I've learned this the hard way: be careful who you're
+friends with. If you start seeing red flags, get out, or try your best to, before you're in too
+deep. It gets to a point where you're carrying so much stress, and they still complain. You give
+them everything and they still ask for more.
+
+And in my experience, "I forgot" isn't always forgetting. Sometimes it's used as a weapon, to
+attack people. The ones who do that end up shooting themselves in the foot, and losing the people
+who stood by them.
+
+This is me, signing off. Thank you very much.
+
+— Josiah Ball
 
 ---
 

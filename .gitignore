@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/linux/out/
+*.iso
+*.gguf
+Cases/
+.DS_Store

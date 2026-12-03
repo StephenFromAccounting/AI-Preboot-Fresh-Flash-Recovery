@@ -1,8 +1,19 @@
 it's free
 
-# AI Preboot Fresh Flash Recovery
+# ⚡ AI Preboot Fresh Flash Recovery (v2.0.0)
 
-## 1. The saying
+**Developer:** Josiah Ball (built with Claude)
+**Organization:** Independent. No Pty Ltd, no trade secrets, no hidden folders.
+**Status:** v2.0.0 · Open source (MIT) · No API key required, ever
+
+AI Preboot Fresh Flash Recovery is one USB stick that boots a broken PC into **WinPE** or
+**Linux**, puts an offline AI repair assistant on screen, and hands your customer a service report
+when you're done. On Macs it runs as an assistant inside macOS. The AI runs on the machine being
+fixed, so there's no cloud, no subscription, and no key sitting in a text file waiting to leak.
+
+---
+
+## 📜 The Saying
 
 **Everything comes from something.**
 
@@ -28,160 +39,193 @@ code. No copy-paste.
 
 — Josiah Ball
 
-**Credits**
+---
 
-- **Josiah Ball:** idea, direction and the groundwork.
-- **Mr S:** worked with me on the original idea in 2025, back before it had AI. That work
-  wasn't in vain. I know I was there; you helped me and I helped you. I credit you, whether or
-  not my name ever came up for the groundwork.
-- **Claude (Anthropic):** helped design and write this version from scratch.
+## ⚡ Features
 
-## 2. The product
+* **Natural language, actually offline:** type *"blue screens on startup, find out why"* and it
+  runs the checks itself. The model runs locally with llama-server, so there's nothing to paste in
+  and nothing to rotate when it leaks.
+* **Reads results, not just opens programs:** command-line tools have their output captured, and
+  disk health becomes a plain verdict (bad sectors, NVMe wear, cable errors, heat). Launching an
+  app and hoping for the best is a feature too, apparently. Just not this one.
+* **Two boot sides, one stick:**
+  * **WinPE** fixes Windows from outside it with DISM, SFC, CHKDSK, BCDBOOT and robocopy backups.
+  * **Linux** runs the AI on the graphics card and handles dying drives (ddrescue), NTFS and
+    BitLocker unlocks.
+* **A real interface:** chat, checks, fixes, tools and job notes in a browser, on the PC or on
+  your phone. Snap a photo of an error screen and the AI reads it.
+* **Vision:** with a vision model loaded, the AI screenshots GUI tools and reads them itself.
+* **Asks before it breaks things:**
+  * **read** steps just run, **change** asks y/N, and **destructive** needs a typed phrase.
+  * The AI can't invent commands, and repairs only touch disks the app actually detected.
+  * Revolutionary, we know.
+* **Works without the AI:** if the model can't load, you still get every button in manual mode,
+  not a polite apology.
+* **Every tool in the list exists in the folder tree.** We checked. It's a low bar, but someone
+  has to clear it.
+* **Macs too:**
+  * Intel Macs boot the Linux side.
+  * Apple Silicon Macs get Mac assist mode, because Apple doesn't let them boot from USB at all.
+* **Licences checked for paid work:** free-for-personal-use tools are flagged or left out,
+  because "it was free when I downloaded it" isn't a business model.
 
-One USB stick that boots a broken PC into either **WinPE** or **Linux**, puts an offline AI
-repair assistant on screen, and writes the customer a service report when you're done. On Macs
-it runs as an assistant inside macOS. There's no API key or subscription, and it doesn't need
-internet: the AI model runs on the machine being fixed.
+---
 
-### How it works
+## 📦 Complete Installation Guide
+
+Follow these phases to build your stick. Every download is free.
+
+### Phase 1: Prerequisites
+
+#### Download & install
+* **Ventoy** (1.1.18 or newer). Install it onto the USB stick, which erases the stick.
+* **Windows ADK** + **WinPE add-on** (10.1.26100.9457). Install these on a Windows PC to build
+  the WinPE side.
+* **Docker**, or a Debian 13 machine, to build the Linux side. It works from a Mac or PC.
+
+#### Download only (keep them zipped, the setup script unpacks them)
+* **Qwen3.5-4B** GGUF, Q4_K_M (Apache 2.0): the AI. On weaker machines use **Qwen3.5-2B**.
+* Matching **mmproj** GGUF (optional): turns on vision.
+* **llama.cpp** releases:
+  * `win-cpu-x64` for WinPE
+  * `ubuntu-vulkan-x64` for Linux
+  * `macos-arm64` for Apple Silicon Macs
+* **Python 3.14** Windows embeddable package, and **python-build-standalone** for macOS.
+
+No `pip install`. The app uses only Python's standard library. We counted the dependencies so
+you don't have to: there are none.
+
+### Phase 2: Build the boot images
+
+**WinPE side** (on Windows, in an Administrator PowerShell):
+```powershell
+cd build\windows
+.\Build-WinPE.ps1                 # → C:\FF_Build\FreshFlash-PE.iso
+.\Build-WinPE.ps1 -WiFi           # optional: Wi-Fi support
+```
+
+**Linux side** (on a Mac or PC with Docker):
+```sh
+cd build/linux
+./build-in-docker.sh              # → build/linux/out/FreshFlash-Linux.iso
+```
+
+### Phase 3: Fill the stick
+
+One script, any OS:
+```sh
+python3 build/prepare_drive.py --drive /Volumes/Ventoy \
+  --model Qwen3.5-4B-Q4_K_M.gguf --mmproj mmproj-Qwen3.5-4B-F16.gguf \
+  --engine-windows llama-…-bin-win-cpu-x64.zip \
+  --engine-linux   llama-…-bin-ubuntu-vulkan-x64.tar.gz \
+  --engine-mac     llama-…-bin-macos-arm64.tar.gz \
+  --python-windows python-3.14.x-embed-amd64.zip \
+  --python-mac     cpython-3.14.x-aarch64-apple-darwin-install_only.tar.gz \
+  --iso-pe FreshFlash-PE.iso --iso-linux FreshFlash-Linux.iso
+```
+On Windows, use `--drive E:\` and `python`. Run it again any time to update; your settings, tools
+and cases are kept.
+
+### Phase 4: Add tools, boot and fix
+1. Drop your tools into `Toolbox/<os>/<Category>/`, then match the file names in
+   `FreshFlash/config/toolbox-<os>.toml`.
+2. Check the setup: `FreshFlash/launch.cmd --check` or `sh FreshFlash/launch.sh --check`.
+3. Boot the broken machine from the stick and pick **Fresh Flash | Linux** or
+   **Fresh Flash | WinPE**.
+4. Tell it what's wrong.
+
+Full details and a VM test checklist are in `docs/SETUP.md`.
+
+---
+
+## 📂 File Tree (USB Stick)
 
 ```
-Plug in → Ventoy menu ─┬─ Fresh Flash | Linux  → kiosk browser → Fresh Flash interface
-                       │     (AI on the GPU, data rescue, BitLocker unlock, Intel Macs)
-                       └─ Fresh Flash | WinPE  → console (+ the same interface on your phone)
-                             (fix Windows: DISM, SFC, CHKDSK, boot files, backups)
-Working Mac / PC → run FreshFlash/launch.sh or launch.cmd → interface opens in the browser
-```
-
-The same app runs on all of them. It finds the stick, loads the AI with llama-server, and then
-you either type what's wrong or tap the buttons.
-
-| | What you get |
-|---|---|
-| **Interface** | Chat with the AI. Panels hold the checks, fixes, tools and job notes. Approval pop-ups appear for anything risky. You can send a photo from your phone. Works on desktop and phone browsers. |
-| **AI** | Local llama-server and GGUF model, using Vulkan on Linux, Metal on Mac and CPU in WinPE. It can also use a stronger PC on your network (`--remote`), or run with no AI at all (`--manual`). |
-| **Vision** | With a vision projector loaded, the AI screenshots GUI tools and reads them. It also reads photos you upload, e.g. of a blue screen on another machine. |
-| **Safety** | Every action is read, change or destructive. Change asks a y/N question; destructive needs a typed phrase. The AI can't invent commands or arguments. Repairs only hit disks the app actually detected. BitLocker keys go from you straight to the tool, never through the AI. `--dry-run` shows what would run without running it. |
-| **Records** | `Cases/<date>_<job>/` holds a journal, an HTML and Markdown service report, backups and photos. |
-| **Updating** | The app, model and tools live on the stick, so an update is a file copy. The ISOs only change when the operating system does. |
-
-### USB stick layout
-
-```
-USB stick (Ventoy installed)
-├── ventoy/
-│   ├── ventoy.json               menu names, default entry, theme
-│   └── themes/freshflash/        boot menu look
+[YOUR USB STICK]
+├── ventoy/                       menu names + boot theme
 ├── Boot/
-│   ├── FreshFlash-Linux.iso      Linux live system (build/linux)
-│   ├── FreshFlash-PE.iso         WinPE (build/windows)
-│   └── …any other ISOs you like (Memtest86+, Clonezilla, Windows installer…)
+│   ├── FreshFlash-Linux.iso      Linux side
+│   ├── FreshFlash-PE.iso         WinPE side
+│   └── (any other ISOs you like)
 ├── FreshFlash/
 │   ├── launch.cmd                Windows / WinPE
-│   ├── launch.sh                 Linux / macOS   (run: sh launch.sh)
-│   ├── app/                      the assistant (Python, standard library only) + ui/
-│   ├── config/                   settings.toml, toolbox-windows/linux/mac.toml
-│   ├── engine/                   windows-x64/  linux-x64/  macos-arm64/   (llama-server)
-│   ├── models/                   one .gguf shared by every OS (+ optional vision mmproj)
-│   └── runtime/                  python-windows/  python-macos/
+│   ├── launch.sh                 Linux / macOS
+│   ├── app/                      the assistant + interface
+│   ├── config/                   settings + tool lists per OS
+│   ├── engine/                   llama-server per OS
+│   ├── models/                   one AI model, shared by every OS
+│   └── runtime/                  portable Python
 ├── Toolbox/
-│   ├── windows/  Inspect  Drives  Rescue  Defend  Connect  Workshop
-│   ├── linux/    (optional extras: most Linux tools are built into the ISO)
-│   └── mac/      Inspect  Drives  Rescue  Defend  Connect  Workshop
-├── Drivers/windows/              .inf drivers loaded at WinPE boot
-└── Cases/                        one folder per job
+│   ├── windows/  Inspect · Drives · Rescue · Defend · Connect · Workshop
+│   ├── linux/    (optional extras)
+│   └── mac/      Inspect · Drives · Rescue · Defend · Connect · Workshop
+├── Drivers/windows/              .inf drivers loaded at boot
+└── Cases/                        one folder per job: journal, report, backups
 ```
 
-### Which machine gets which side
+---
 
-| Machine | Use | Notes |
+## 🧩 Which Machine Gets Which Side
+
+| Machine | Boot | Why |
 |---|---|---|
-| Windows PC, won't boot or is infected | **WinPE** to repair Windows | Fixes Windows from outside it: DISM, SFC, CHKDSK, BCDBOOT, robocopy backups. |
-| Any PC, dying drive / data rescue / AI speed | **Linux** | GPU-accelerated AI, ddrescue imaging, NTFS, BitLocker unlock with the recovery key. |
-| Intel Mac without T2 | **Linux** | Hold Option at startup and pick the USB. |
-| Intel Mac with T2 (2018–2020) | **Linux**, with setup | In Startup Security Utility, set Secure Boot to *No Security* and allow external boot. Bring a USB keyboard and mouse: the internal ones need a T2-patched kernel. macOS's APFS data volume can't be read from Linux. |
-| Apple Silicon Mac | **Mac assist mode** | These Macs can't boot from USB at all. Run `sh launch.sh` from the stick in macOS, or use Apple's own Recovery for a Mac that won't start. |
+| Windows PC that won't boot or is infected | **WinPE** | Fixes Windows from outside it |
+| Dying drive, data rescue, wants a fast AI | **Linux** | GPU AI, ddrescue, BitLocker unlock |
+| Intel Mac | **Linux** | T2 models need Secure Boot set to *No Security* and a USB keyboard |
+| Apple Silicon Mac | **Mac assist mode** | Can't boot from USB; run `sh launch.sh` inside macOS |
 
-### Tools
+---
 
-Full lists, with what each does and its licence, are in `config/toolbox-*.toml`. Swap in newer
-versions freely; just keep the file name in `path` matching.
-
-- **Windows:** smartctl, CrystalDiskInfo, CrystalDiskMark, WinDirStat, TreeSize Free,
-  LibreHardwareMonitor, CPU-Z, BlueScreenView, TestDisk, PhotoRec, KVRT, Microsoft Safety Scanner,
-  Autoruns, Process Explorer, Everything, Notepad++, 7-Zip, Rufus, PuTTY, plus Windows built-ins.
-- **Linux** (baked into the ISO): smartctl, nvme-cli, lm-sensors, dmidecode, GNOME Disks,
-  GParted, Disk Usage Analyzer, TestDisk, PhotoRec, ddrescue, dislocker, ntfs-3g, ClamAV,
-  NetworkManager.
-- **Mac:** Disk Utility, System Information, Activity Monitor, networkQuality, ping, Terminal,
-  and an optional smartctl.
-
-**Licences matter for paid work.** WizTree and the free HWiNFO64 are personal-use only. WizTree
-is left out; HWiNFO64 is listed but flagged for when you own a Pro licence. Anything marked
-"(not checked)" in the manifest: read its licence before charging customers.
-
-## 3. The code
+## 🛠️ The Code
 
 All new, fresh code, written from scratch for Fresh Flash.
 
-### Repository layout
-
 ```
-freshflash/
-├── app/
-│   ├── freshflash.py         entry point: picks web or console, starts the AI
-│   ├── ui/index.html         the interface (one file, no frameworks)
-│   └── wl/                   the assistant
-│       ├── session.py        one repair job: checks, tools, repairs, AI, case file
-│       ├── server.py         local web server, access token, approvals, events
-│       ├── brain.py          llama-server launcher + AI tool-call loop
-│       ├── toolbox.py        tool manifests, approval gate, tool runner
-│       ├── probes*.py        read-only checks for Windows / Linux / macOS
-│       ├── repairs*.py       repairs and rescues for Windows / Linux / macOS
-│       ├── parsers.py        turns SMART JSON into a short verdict
-│       ├── vision.py         screenshots and photos for the AI
-│       ├── casefile.py       journal + service report
-│       ├── menu.py           numbered manual mode
-│       ├── config.py         settings.toml loading, per-OS overrides
-│       └── platform.py       picks the Windows / Linux / Mac implementation
-├── config/                   settings.toml, toolbox-windows/linux/mac.toml
-├── drive/                    launch.cmd, launch.sh, ventoy/ (menu + theme)
-├── build/
-│   ├── prepare_drive.py      fills the USB stick (Windows, Mac or Linux)
-│   ├── windows/Build-WinPE.ps1
-│   └── linux/                live-build config, Docker wrapper, kiosk start scripts
-├── docs/SETUP.md             downloads, building, testing checklist
-└── tests/                    unit + web interface tests
+app/freshflash.py      entry point: web interface or console
+app/ui/index.html      the interface (one file, no frameworks)
+app/wl/                checks, repairs, AI loop, tool runner, web server, reports
+config/                settings + tool lists (Windows, Linux, Mac)
+build/                 WinPE build, Linux build, cross-platform stick setup
+tests/                 23 tests:  python -m unittest discover tests
 ```
 
-### Working on it
+Not yet tested on real hardware: both ISO builds, booting through Ventoy, llama-server inside
+WinPE, the Linux kiosk, and Mac assist mode on a real Mac. `docs/SETUP.md` has the checklist.
 
-```sh
-python -m unittest discover tests                       # 23 tests, any OS
-python app/freshflash.py --manual --dry-run             # interface with no AI, nothing really runs
-python app/freshflash.py --check                        # what's missing for this OS
-```
+---
 
-The app uses only Python's standard library (3.11+), so there's no `pip install` anywhere.
+## 🙏 Credits
 
-### Status
+* **Josiah Ball:** idea, direction and the groundwork.
+* **Mr S:** worked with me on the original idea in 2025, back before it had AI. That work wasn't
+  in vain. I know I was there; you helped me and I helped you. I credit you, whether or not my
+  name ever came up for the groundwork.
+* **Claude (Anthropic):** helped design and write this version from scratch.
 
-- **Tested here** (Linux, Python 3.13, 23 tests):
-  - the web interface, including the token, chat, notes, and approvals round-tripping through the browser
-  - the AI tool loop against a fake model server, with platform-specific tools and vision hand-off
-  - repair targeting rules on all three systems; the BitLocker key stays hidden
-  - SMART parsing, manifests and settings for all three systems
-- **Not tested yet** (needs real hardware or VMs):
-  - both ISO builds
-  - WinPE and Linux boot through Ventoy
-  - llama-server inside WinPE
-  - Firefox kiosk under cage
-  - GUI tools appearing in the kiosk
-  - Mac assist mode on a real Mac
-  - the Ventoy theme
+---
 
-  `docs/SETUP.md` has a checklist for each.
+## 🔓 License & Legal (Free Edition)
 
-## Licence
+© 2026 Josiah Ball. Released under the **MIT License**. It's free. Not "free for authorized
+personnel", just free.
 
-MIT for this project's own code (see `LICENSE`). Every tool keeps its own licence.
+* **Authorized Use Only:** authorized users include you, your mate, your nan, and anyone else
+  with a USB stick. No contractor badge, no secret handshake.
+* **No Distribution:** just kidding. Copy it, modify it, share it, fork it, learn from it.
+  Reverse-engineering is pointless anyway: the source is right here, unminified, with comments.
+* **Trade Secret:** none. Our "secret method for putting an AI on a recovery stick" is printed
+  above, step by step, in plain English. Hard to keep a secret that has an installation guide.
+* **Our policy:** we don't steal people's ideas or their code. Every line here was written
+  fresh. We didn't need to borrow anything, and we didn't.
+
+Every third-party tool you add keeps its own licence. Check the ones marked "(not checked)" in
+the tool lists before charging customers.
+
+---
+
+## ⚠️ Liability Disclaimer
+
+Provided **as-is**, without warranty. You're responsible for what you run on a customer's
+machine. That said, this one asks before anything risky, backs up user files with one button,
+and logs every step to the job folder. **Back up first.** We even built the button for it.

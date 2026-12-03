@@ -1,3 +1,5 @@
+it's free
+
 # AI Preboot Fresh Flash Recovery
 
 ## 1. The saying

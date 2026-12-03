@@ -1,0 +1,40 @@
+# Fresh Flash boot menu theme (GRUB2 theme format, used by Ventoy's theme plugin)
+title-text: "AI Preboot Fresh Flash Recovery"
+title-color: "#3ef0c0"
+desktop-color: "#0e1116"
+message-color: "#8b95a3"
+terminal-box: ""
+
++ boot_menu {
+    left = 12%
+    top = 24%
+    width = 76%
+    height = 56%
+    item_color = "#e6e9ee"
+    selected_item_color = "#3ef0c0"
+    item_height = 34
+    item_padding = 10
+    item_spacing = 6
+    scrollbar = false
+}
+
++ label {
+    top = 86%
+    left = 0
+    width = 100%
+    align = "center"
+    color = "#8b95a3"
+    text = "Everything comes from something.  Fresh and flashy."
+}
+
++ progress_bar {
+    id = "__timeout__"
+    top = 92%
+    left = 30%
+    width = 40%
+    height = 4
+    fg_color = "#3ef0c0"
+    bg_color = "#262e39"
+    border_color = "#0e1116"
+    text = ""
+}

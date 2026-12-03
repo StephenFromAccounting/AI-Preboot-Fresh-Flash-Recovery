@@ -1,0 +1,264 @@
+# Fresh Flash toolbox: Windows / WinPE
+#
+# Files live in <USB>\Toolbox\windows\<Category>\. Swap in newer versions freely: just keep
+# the file name in `path` matching what you downloaded. Built-in Windows programs use
+# `command` instead of `path`.
+#
+#   kind     gui = opens a window | cli = output is captured and read by the AI
+#   risk     read = runs straight away | change = asks y/N | destructive = must type the phrase
+#   presets  the ONLY argument lists the AI may use (gui tools: optional "open" preset)
+#   license  what we checked; "(not checked)" means read the licence yourself before paid work
+#
+# Left out on purpose: WizTree (business use needs a paid supporter code) and HWiNFO64 free
+# edition (non-commercial only; listed below flagged, for when you own a Pro licence).
+
+# ================= Inspect =================
+[[tool]]
+id = "librehardwaremonitor"
+name = "LibreHardwareMonitor"
+category = "Inspect"
+kind = "gui"
+path = 'Inspect\LibreHardwareMonitor\LibreHardwareMonitor.exe'
+risk = "read"
+description = "Temperatures, voltages, fan speeds, clocks and load for CPU, GPU, board and drives."
+license = "MPL-2.0 (open source, commercial use OK)"
+license_note = "Needs .NET; may not start in WinPE even with WinPE-NetFX"
+
+[[tool]]
+id = "cpuz"
+name = "CPU-Z"
+category = "Inspect"
+kind = "gui"
+path = 'Inspect\cpuz_x64.exe'
+risk = "read"
+description = "CPU model and clocks, motherboard, memory timings per slot."
+license = "Freeware (not checked)"
+
+[[tool]]
+id = "bluescreenview"
+name = "BlueScreenView"
+category = "Inspect"
+kind = "gui"
+path = 'Inspect\BlueScreenView.exe'
+risk = "read"
+description = "Bug check code and the driver blamed in each blue-screen dump."
+license = "Freeware, NirSoft (not checked for business use)"
+
+[[tool]]
+id = "hwinfo64"
+name = "HWiNFO64"
+category = "Inspect"
+kind = "gui"
+path = 'Inspect\HWiNFO64.exe'
+risk = "read"
+description = "Deepest hardware and sensor report available."
+license = "Free for non-commercial use only"
+license_note = "Paid repair work needs HWiNFO64 Pro (Engineer or Corporate licence)"
+
+# ================= Drives =================
+[[tool]]
+id = "smartctl"
+name = "smartctl (smartmontools)"
+category = "Drives"
+kind = "cli"
+path = 'Drives\smartmontools\smartctl.exe'
+risk = "read"
+description = "Reads SMART health; the AI gets a short verdict (bad sectors, wear, cable errors, heat)."
+license = "GPL-2.0 (open source, commercial use OK)"
+parser = "smartctl_json"
+timeout = 120
+[tool.presets]
+scan = ["--scan"]
+disk_a = ["-a", "-j", "/dev/sda"]
+disk_b = ["-a", "-j", "/dev/sdb"]
+nvme_0 = ["-a", "-j", "/dev/nvme0"]
+
+[[tool]]
+id = "crystaldiskinfo"
+name = "CrystalDiskInfo"
+category = "Drives"
+kind = "gui"
+path = 'Drives\CrystalDiskInfo\DiskInfo64.exe'
+risk = "read"
+description = "Visual SMART health and temperature for every drive."
+license = "MIT (open source, commercial use OK)"
+
+[[tool]]
+id = "crystaldiskmark"
+name = "CrystalDiskMark"
+category = "Drives"
+kind = "gui"
+path = 'Drives\CrystalDiskMark\DiskMark64.exe'
+risk = "read"
+description = "Drive speed benchmark: spots a drive running far below spec."
+license = "Open source (not checked)"
+
+[[tool]]
+id = "windirstat"
+name = "WinDirStat"
+category = "Drives"
+kind = "gui"
+path = 'Drives\WinDirStat\windirstat.exe'
+risk = "read"
+description = "Shows which folders are eating the disk."
+license = "GPL (open source, commercial use OK)"
+
+[[tool]]
+id = "treesize"
+name = "TreeSize Free"
+category = "Drives"
+kind = "gui"
+path = 'Drives\TreeSizeFree\TreeSizeFree.exe'
+risk = "read"
+description = "Fast folder-size scan; alternative to WinDirStat."
+license = "Freeware, commercial use allowed by JAM Software"
+
+# ================= Rescue =================
+[[tool]]
+id = "testdisk"
+name = "TestDisk"
+category = "Rescue"
+kind = "gui"
+path = 'Rescue\testdisk\testdisk_win.exe'
+risk = "destructive"
+description = "Finds and rebuilds lost partitions. Writing its result changes the disk."
+license = "GPL (not checked)"
+
+[[tool]]
+id = "photorec"
+name = "PhotoRec (QPhotoRec)"
+category = "Rescue"
+kind = "gui"
+path = 'Rescue\testdisk\qphotorec_win.exe'
+risk = "read"
+description = "Carves photos and documents off damaged or formatted media. Save to a DIFFERENT drive."
+license = "GPL (not checked)"
+
+# ================= Defend =================
+[[tool]]
+id = "kvrt"
+name = "Kaspersky Virus Removal Tool"
+category = "Defend"
+kind = "gui"
+path = 'Defend\KVRT.exe'
+risk = "change"
+description = "Free on-demand malware scanner with quarantine."
+license = "Free (not checked for business use)"
+
+[[tool]]
+id = "msert"
+name = "Microsoft Safety Scanner"
+category = "Defend"
+kind = "gui"
+path = 'Defend\MSERT.exe'
+risk = "change"
+description = "Microsoft's free standalone malware scanner. Download a fresh copy before each job."
+license = "Free from Microsoft (not checked)"
+
+[[tool]]
+id = "autoruns"
+name = "Autoruns (Sysinternals)"
+category = "Defend"
+kind = "gui"
+path = 'Defend\Sysinternals\Autoruns64.exe'
+risk = "change"
+description = "Everything that starts with Windows: services, drivers, scheduled tasks, run keys."
+license = "Microsoft Sysinternals licence (free, commercial use OK)"
+
+# ================= Connect =================
+[[tool]]
+id = "ping"
+name = "Ping"
+category = "Connect"
+kind = "cli"
+command = "ping"
+risk = "read"
+description = "Is the internet reachable? Tests an IP (no DNS) and a name (DNS)."
+license = "Built into Windows"
+timeout = 30
+[tool.presets]
+internet_ip = ["-n", "4", "1.1.1.1"]
+internet_dns = ["-n", "4", "www.microsoft.com"]
+
+[[tool]]
+id = "putty"
+name = "PuTTY"
+category = "Connect"
+kind = "gui"
+path = 'Connect\putty.exe'
+risk = "read"
+description = "SSH / serial terminal for routers, NAS boxes and servers."
+license = "MIT (not checked)"
+
+# ================= Workshop =================
+[[tool]]
+id = "everything"
+name = "Everything"
+category = "Workshop"
+kind = "gui"
+path = 'Workshop\Everything.exe'
+risk = "read"
+description = "Finds any file by name across all drives in seconds."
+license = "Freeware, commercial use allowed by voidtools"
+
+[[tool]]
+id = "procexp"
+name = "Process Explorer (Sysinternals)"
+category = "Workshop"
+kind = "gui"
+path = 'Workshop\Sysinternals\procexp64.exe'
+risk = "change"
+description = "Detailed process tree; can kill processes."
+license = "Microsoft Sysinternals licence (free, commercial use OK)"
+
+[[tool]]
+id = "notepadpp"
+name = "Notepad++"
+category = "Workshop"
+kind = "gui"
+path = 'Workshop\Notepad++\notepad++.exe'
+risk = "read"
+description = "Opens logs, config and hosts files."
+license = "GPL (not checked)"
+
+[[tool]]
+id = "sevenzip"
+name = "7-Zip"
+category = "Workshop"
+kind = "gui"
+path = 'Workshop\7-Zip\7zFM.exe'
+risk = "read"
+description = "Opens archives, ISOs and WIM images."
+license = "LGPL (not checked)"
+
+[[tool]]
+id = "rufus"
+name = "Rufus"
+category = "Workshop"
+kind = "gui"
+path = 'Workshop\rufus.exe'
+risk = "destructive"
+description = "Writes an ISO to a USB stick, erasing the stick."
+license = "GPL (not checked)"
+
+[[tool]]
+id = "regedit"
+name = "Registry Editor"
+category = "Workshop"
+kind = "gui"
+command = "regedit"
+risk = "change"
+description = "Edit the registry."
+license = "Built into Windows"
+
+[[tool]]
+id = "cmd"
+name = "Command Prompt"
+category = "Workshop"
+kind = "gui"
+command = "cmd"
+risk = "change"
+description = "A separate admin command prompt."
+license = "Built into Windows"
+[tool.presets]
+open = ["/k", "title Fresh Flash command prompt"]

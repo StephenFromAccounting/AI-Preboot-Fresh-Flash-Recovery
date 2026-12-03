@@ -1,0 +1,40 @@
+# AI Preboot Fresh Flash Recovery: settings
+# Paths are relative to the FreshFlash folder on the USB drive. Use / or \ freely.
+# A [section.windows], [section.linux] or [section.mac] table overrides that section on that OS.
+
+output_limit = 6000            # max characters of tool output passed to the AI
+repair_source = ""             # optional DISM source, e.g. 'E:\Boot\Win11\sources\install.wim:1'
+
+[brain]
+mode = "local"                 # local = model on this drive | remote = model elsewhere | off = no AI
+local_port = 8080
+remote_endpoint = ""           # e.g. "http://192.168.1.50:8080/v1" (a stronger PC running llama-server)
+remote_vision = false          # true if that remote model was started with a vision projector
+model_file = "models/MODEL_PLACEHOLDER.gguf"     # Prepare-drive fills this in
+mmproj_file = ""               # vision projector .gguf ("" = text only)
+context = 8192
+threads = 0                    # 0 = automatic
+temperature = 0.6
+max_tool_rounds = 6
+startup_timeout = 240
+extra_server_args = []
+
+[brain.linux]
+extra_server_args = ["-ngl", "99"]   # offload to the GPU through Vulkan when there is one
+
+[brain.mac]
+extra_server_args = ["-ngl", "99"]   # Apple Silicon GPU through Metal
+
+[ui]
+port = 8765
+listen = "127.0.0.1"           # "0.0.0.0" (or --phone) lets a phone on the same network connect
+open_browser = true
+
+[safety]
+confirm_risks = ["change", "destructive"]
+destructive_phrase = "I ACCEPT THE RISK"
+dry_run = false
+
+# [paths]                      # defaults: <drive>/Toolbox/<os> and <drive>/Cases
+# toolbox = 'E:\Toolbox'
+# cases = 'E:\Cases'

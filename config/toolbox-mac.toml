@@ -1,0 +1,97 @@
+# Fresh Flash toolbox: macOS assist mode
+#
+# Runs on a Mac that still starts macOS (Apple Silicon Macs cannot boot from USB at all).
+# Built-in apps open with `open -a`. Extra command-line tools go in <USB>/Toolbox/mac/.
+
+# ================= Inspect =================
+[[tool]]
+id = "system_information"
+name = "System Information"
+category = "Inspect"
+kind = "gui"
+command = "open"
+risk = "read"
+description = "Apple's full hardware report."
+license = "Built into macOS"
+[tool.presets]
+open = ["-a", "System Information"]
+
+[[tool]]
+id = "activity_monitor"
+name = "Activity Monitor"
+category = "Inspect"
+kind = "gui"
+command = "open"
+risk = "read"
+description = "CPU, memory, energy and disk activity per app."
+license = "Built into macOS"
+[tool.presets]
+open = ["-a", "Activity Monitor"]
+
+# ================= Drives =================
+[[tool]]
+id = "disk_utility"
+name = "Disk Utility"
+category = "Drives"
+kind = "gui"
+command = "open"
+risk = "change"
+description = "First Aid, erase, partition, mount."
+license = "Built into macOS"
+[tool.presets]
+open = ["-a", "Disk Utility"]
+
+[[tool]]
+id = "smartctl"
+name = "smartctl (smartmontools)"
+category = "Drives"
+kind = "cli"
+path = "Drives/smartctl"
+risk = "read"
+description = "Reads SMART health of the internal SSD; the AI gets a short verdict."
+license = "GPL-2.0"
+parser = "smartctl_json"
+timeout = 120
+[tool.presets]
+disk0 = ["-a", "-j", "disk0"]
+
+# ================= Connect =================
+[[tool]]
+id = "ping"
+name = "Ping"
+category = "Connect"
+kind = "cli"
+command = "ping"
+risk = "read"
+description = "Is the internet reachable? Tests an IP (no DNS) and a name (DNS)."
+license = "Built into macOS"
+timeout = 30
+[tool.presets]
+internet_ip = ["-c", "4", "1.1.1.1"]
+internet_dns = ["-c", "4", "www.apple.com"]
+
+[[tool]]
+id = "network_quality"
+name = "Network speed test"
+category = "Connect"
+kind = "cli"
+command = "networkQuality"
+risk = "read"
+description = "Apple's built-in upload/download and responsiveness test."
+license = "Built into macOS"
+timeout = 90
+[tool.presets]
+run = []
+
+# ================= Workshop =================
+[[tool]]
+id = "terminal"
+name = "Terminal"
+category = "Workshop"
+kind = "gui"
+command = "open"
+risk = "change"
+description = "A Terminal window."
+license = "Built into macOS"
+[tool.presets]
+open = ["-a", "Terminal"]

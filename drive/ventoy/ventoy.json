@@ -1,0 +1,15 @@
+{
+  "control": [
+    { "VTOY_DEFAULT_SEARCH_ROOT": "/Boot" },
+    { "VTOY_MENU_TIMEOUT": "15" },
+    { "VTOY_DEFAULT_IMAGE": "/Boot/FreshFlash-Linux.iso" }
+  ],
+  "menu_alias": [
+    { "image": "/Boot/FreshFlash-Linux.iso", "alias": "Fresh Flash  |  Linux  (AI on GPU, data rescue, Intel Macs)" },
+    { "image": "/Boot/FreshFlash-PE.iso",    "alias": "Fresh Flash  |  WinPE  (fix Windows: DISM, SFC, boot repair)" }
+  ],
+  "theme": {
+    "file": "/ventoy/themes/freshflash/theme.txt",
+    "gfxmode": "1920x1080"
+  }
+}

@@ -33,3 +33,87 @@ code. No copy-paste.
   wasn't in vain. I know I was there; you helped me and I helped you. I credit you, whether or
   not my name ever came up for the groundwork.
 - **Claude (Anthropic):** helped design and write this version from scratch.
+
+## 2. The product
+
+One USB stick that boots a broken PC into either **WinPE** or **Linux**, puts an offline AI
+repair assistant on screen, and writes the customer a service report when you're done. On Macs
+it runs as an assistant inside macOS. There's no API key or subscription, and it doesn't need
+internet: the AI model runs on the machine being fixed.
+
+### How it works
+
+```
+Plug in → Ventoy menu ─┬─ Fresh Flash | Linux  → kiosk browser → Fresh Flash interface
+                       │     (AI on the GPU, data rescue, BitLocker unlock, Intel Macs)
+                       └─ Fresh Flash | WinPE  → console (+ the same interface on your phone)
+                             (fix Windows: DISM, SFC, CHKDSK, boot files, backups)
+Working Mac / PC → run FreshFlash/launch.sh or launch.cmd → interface opens in the browser
+```
+
+The same app runs on all of them. It finds the stick, loads the AI with llama-server, and then
+you either type what's wrong or tap the buttons.
+
+| | What you get |
+|---|---|
+| **Interface** | Chat with the AI. Panels hold the checks, fixes, tools and job notes. Approval pop-ups appear for anything risky. You can send a photo from your phone. Works on desktop and phone browsers. |
+| **AI** | Local llama-server and GGUF model, using Vulkan on Linux, Metal on Mac and CPU in WinPE. It can also use a stronger PC on your network (`--remote`), or run with no AI at all (`--manual`). |
+| **Vision** | With a vision projector loaded, the AI screenshots GUI tools and reads them. It also reads photos you upload, e.g. of a blue screen on another machine. |
+| **Safety** | Every action is read, change or destructive. Change asks a y/N question; destructive needs a typed phrase. The AI can't invent commands or arguments. Repairs only hit disks the app actually detected. BitLocker keys go from you straight to the tool, never through the AI. `--dry-run` shows what would run without running it. |
+| **Records** | `Cases/<date>_<job>/` holds a journal, an HTML and Markdown service report, backups and photos. |
+| **Updating** | The app, model and tools live on the stick, so an update is a file copy. The ISOs only change when the operating system does. |
+
+### USB stick layout
+
+```
+USB stick (Ventoy installed)
+├── ventoy/
+│   ├── ventoy.json               menu names, default entry, theme
+│   └── themes/freshflash/        boot menu look
+├── Boot/
+│   ├── FreshFlash-Linux.iso      Linux live system (build/linux)
+│   ├── FreshFlash-PE.iso         WinPE (build/windows)
+│   └── …any other ISOs you like (Memtest86+, Clonezilla, Windows installer…)
+├── FreshFlash/
+│   ├── launch.cmd                Windows / WinPE
+│   ├── launch.sh                 Linux / macOS   (run: sh launch.sh)
+│   ├── app/                      the assistant (Python, standard library only) + ui/
+│   ├── config/                   settings.toml, toolbox-windows/linux/mac.toml
+│   ├── engine/                   windows-x64/  linux-x64/  macos-arm64/   (llama-server)
+│   ├── models/                   one .gguf shared by every OS (+ optional vision mmproj)
+│   └── runtime/                  python-windows/  python-macos/
+├── Toolbox/
+│   ├── windows/  Inspect  Drives  Rescue  Defend  Connect  Workshop
+│   ├── linux/    (optional extras: most Linux tools are built into the ISO)
+│   └── mac/      Inspect  Drives  Rescue  Defend  Connect  Workshop
+├── Drivers/windows/              .inf drivers loaded at WinPE boot
+└── Cases/                        one folder per job
+```
+
+### Which machine gets which side
+
+| Machine | Use | Notes |
+|---|---|---|
+| Windows PC, won't boot or is infected | **WinPE** to repair Windows | Fixes Windows from outside it: DISM, SFC, CHKDSK, BCDBOOT, robocopy backups. |
+| Any PC, dying drive / data rescue / AI speed | **Linux** | GPU-accelerated AI, ddrescue imaging, NTFS, BitLocker unlock with the recovery key. |
+| Intel Mac without T2 | **Linux** | Hold Option at startup and pick the USB. |
+| Intel Mac with T2 (2018–2020) | **Linux**, with setup | In Startup Security Utility, set Secure Boot to *No Security* and allow external boot. Bring a USB keyboard and mouse: the internal ones need a T2-patched kernel. macOS's APFS data volume can't be read from Linux. |
+| Apple Silicon Mac | **Mac assist mode** | These Macs can't boot from USB at all. Run `sh launch.sh` from the stick in macOS, or use Apple's own Recovery for a Mac that won't start. |
+
+### Tools
+
+Full lists, with what each does and its licence, are in `config/toolbox-*.toml`. Swap in newer
+versions freely; just keep the file name in `path` matching.
+
+- **Windows:** smartctl, CrystalDiskInfo, CrystalDiskMark, WinDirStat, TreeSize Free,
+  LibreHardwareMonitor, CPU-Z, BlueScreenView, TestDisk, PhotoRec, KVRT, Microsoft Safety Scanner,
+  Autoruns, Process Explorer, Everything, Notepad++, 7-Zip, Rufus, PuTTY, plus Windows built-ins.
+- **Linux** (baked into the ISO): smartctl, nvme-cli, lm-sensors, dmidecode, GNOME Disks,
+  GParted, Disk Usage Analyzer, TestDisk, PhotoRec, ddrescue, dislocker, ntfs-3g, ClamAV,
+  NetworkManager.
+- **Mac:** Disk Utility, System Information, Activity Monitor, networkQuality, ping, Terminal,
+  and an optional smartctl.
+
+**Licences matter for paid work.** WizTree and the free HWiNFO64 are personal-use only. WizTree
+is left out; HWiNFO64 is listed but flagged for when you own a Pro licence. Anything marked
+"(not checked)" in the manifest: read its licence before charging customers.

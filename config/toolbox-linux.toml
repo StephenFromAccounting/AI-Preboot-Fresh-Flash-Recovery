@@ -1,0 +1,200 @@
+# Fresh Flash toolbox: Linux live system
+#
+# Everything here is a Debian package baked into FreshFlash-Linux.iso (see
+# build/linux/packages.list), so it uses `command`. Extra AppImages or static binaries can go in
+# <USB>/Toolbox/linux/ and use `path` instead. All packages are open source (Debian "main",
+# plus non-free-firmware for hardware support).
+#
+# Terminal programs open inside `foot`, a small terminal window that appears over the interface.
+# Close it to return.
+
+# ================= Inspect =================
+[[tool]]
+id = "sensors"
+name = "Temperatures and fans (lm-sensors)"
+category = "Inspect"
+kind = "cli"
+command = "sensors"
+risk = "read"
+description = "CPU, board and drive temperatures, fan speeds, voltages."
+license = "Debian main"
+[tool.presets]
+all = []
+
+[[tool]]
+id = "lspci"
+name = "PCI devices"
+category = "Inspect"
+kind = "cli"
+command = "lspci"
+risk = "read"
+description = "Every PCI device with vendor/device IDs and the driver in use."
+license = "Debian main"
+[tool.presets]
+ids = ["-nn"]
+drivers = ["-k"]
+
+[[tool]]
+id = "dmidecode"
+name = "Firmware tables (dmidecode)"
+category = "Inspect"
+kind = "cli"
+command = "dmidecode"
+risk = "read"
+description = "RAM sticks per slot, BIOS, board and serial numbers."
+license = "Debian main"
+[tool.presets]
+memory = ["-t", "memory"]
+system = ["-t", "system"]
+bios = ["-t", "bios"]
+
+[[tool]]
+id = "htop"
+name = "htop"
+category = "Inspect"
+kind = "gui"
+command = "foot"
+risk = "read"
+description = "Live CPU, memory and process view."
+license = "Debian main"
+[tool.presets]
+open = ["-e", "htop"]
+
+# ================= Drives =================
+[[tool]]
+id = "smartctl"
+name = "smartctl (smartmontools)"
+category = "Drives"
+kind = "cli"
+command = "smartctl"
+risk = "read"
+description = "Reads SMART health; the AI gets a short verdict (bad sectors, wear, cable errors, heat)."
+license = "GPL-2.0"
+parser = "smartctl_json"
+timeout = 120
+[tool.presets]
+scan = ["--scan"]
+sda = ["-a", "-j", "/dev/sda"]
+sdb = ["-a", "-j", "/dev/sdb"]
+nvme0 = ["-a", "-j", "/dev/nvme0"]
+nvme1 = ["-a", "-j", "/dev/nvme1"]
+
+[[tool]]
+id = "nvme_log"
+name = "NVMe health log (nvme-cli)"
+category = "Drives"
+kind = "cli"
+command = "nvme"
+risk = "read"
+description = "NVMe SMART / health log straight from the drive."
+license = "Debian main"
+[tool.presets]
+nvme0 = ["smart-log", "/dev/nvme0"]
+list = ["list"]
+
+[[tool]]
+id = "disks"
+name = "Disks (GNOME)"
+category = "Drives"
+kind = "gui"
+command = "gnome-disks"
+risk = "change"
+description = "SMART data, self-tests, benchmarks, mount and format."
+license = "Debian main"
+
+[[tool]]
+id = "baobab"
+name = "Disk Usage Analyzer"
+category = "Drives"
+kind = "gui"
+command = "baobab"
+risk = "read"
+description = "Shows which folders are eating the disk."
+license = "Debian main"
+
+[[tool]]
+id = "gparted"
+name = "GParted"
+category = "Drives"
+kind = "gui"
+command = "gparted"
+risk = "destructive"
+description = "Resize, move, create and delete partitions. Mistakes lose data."
+license = "Debian main"
+
+# ================= Rescue =================
+[[tool]]
+id = "testdisk"
+name = "TestDisk"
+category = "Rescue"
+kind = "gui"
+command = "foot"
+risk = "destructive"
+description = "Finds and rebuilds lost partitions. Writing its result changes the disk."
+license = "Debian main"
+[tool.presets]
+open = ["-e", "testdisk"]
+
+[[tool]]
+id = "photorec"
+name = "PhotoRec"
+category = "Rescue"
+kind = "gui"
+command = "foot"
+risk = "read"
+description = "Carves photos and documents off damaged or formatted media. Save to a DIFFERENT drive."
+license = "Debian main"
+[tool.presets]
+open = ["-e", "photorec"]
+
+# ================= Defend =================
+[[tool]]
+id = "clamscan"
+name = "ClamAV scan of Windows user folders"
+category = "Defend"
+kind = "cli"
+command = "clamscan"
+risk = "read"
+description = "Report-only virus scan of mounted Windows drives (signatures are as old as the ISO build)."
+license = "Debian main"
+timeout = 7200
+[tool.presets]
+mounted_windows = ["-r", "-i", "--max-filesize=50M", "/run/freshflash/mnt"]
+
+# ================= Connect =================
+[[tool]]
+id = "ping"
+name = "Ping"
+category = "Connect"
+kind = "cli"
+command = "ping"
+risk = "read"
+description = "Is the internet reachable? Tests an IP (no DNS) and a name (DNS)."
+license = "Debian main"
+timeout = 30
+[tool.presets]
+internet_ip = ["-c", "4", "1.1.1.1"]
+internet_dns = ["-c", "4", "deb.debian.org"]
+
+[[tool]]
+id = "nmtui"
+name = "Network setup (Wi-Fi)"
+category = "Connect"
+kind = "gui"
+command = "foot"
+risk = "change"
+description = "Join Wi-Fi or set a static IP."
+license = "Debian main"
+[tool.presets]
+open = ["-e", "nmtui"]
+
+# ================= Workshop =================
+[[tool]]
+id = "terminal"
+name = "Root terminal"
+category = "Workshop"
+kind = "gui"
+command = "foot"
+risk = "change"
+description = "Full root shell. Everything in it is on you."
+license = "Debian main"

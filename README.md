@@ -3,7 +3,7 @@ it's free
 # ⚡ AI Preboot Fresh Flash Recovery (v2.0.0)
 
 **Developer:** Josiah Ball (built with Claude)
-**Organization:** Independent. No Pty Ltd, no trade secrets, no hidden folders.
+**Organisation:** Independent. No Pty Ltd, no trade secrets, no hidden folders.
 **Status:** v2.0.0 · Open source (MIT) · No API key required, ever
 
 AI Preboot Fresh Flash Recovery is one USB stick that boots a broken PC into **WinPE** or
@@ -205,12 +205,12 @@ WinPE, the Linux kiosk, and Mac assist mode on a real Mac. `docs/SETUP.md` has t
 
 ---
 
-## 🔓 License & Legal (Free Edition)
+## 🔓 Licence & Legal (Free Edition)
 
-© 2026 Josiah Ball. Released under the **MIT License**. It's free. Not "free for authorized
+© 2026 Josiah Ball. Released under the **MIT License**. It's free. Not "free for authorised
 personnel", just free.
 
-* **Authorized Use Only:** authorized users include you, your mate, your nan, and anyone else
+* **Authorised Use Only:** authorised users include you, your mate, your nan, and anyone else
   with a USB stick. No contractor badge, no secret handshake.
 * **No Distribution:** just kidding. Copy it, modify it, share it, fork it, learn from it.
   Reverse-engineering is pointless anyway: the source is right here, unminified, with comments.
@@ -220,28 +220,30 @@ personnel", just free.
 Every third-party tool you add keeps its own licence. Check the ones marked "(not checked)" in
 the tool lists before charging customers.
 
-### 🤝 Our Policy (it's a big one)
+### 🏹 Our Policy (Robin Hood, but justified)
 
-Mr S and I had sleepless nights on this. It seems only one of us remembers how much coffee we
+Mr S and I had sleepless nights on this. Only one of us seems to remember how much coffee we
 drank and how late we went to bed. Sometimes the baby was crying, and I couldn't take that sound
-for long stretches. All the best to all the parents out there.
+for long. All the best to the parents out there.
 
-Long story short: I'm the one saying it. Mr S and I put the original idea together, an all-in-one
-recovery stick, and Mr S decided to commit. Literally. I'm also aware that some of Mr S's code
-doesn't quite work. Not that I'm going to tell him which part.
+Long story short: Mr S and I put the original idea together, an all-in-one recovery stick, and
+Mr S decided to commit. Literally. I also know some of his code doesn't quite work. Not that I'm
+going to tell him which part.
 
-My policy in life is **honour, respect, and rewarding people for the work they put in.** And if
-I'm being honest, my personal policy goes one step further: if the work has already been done for
-free but your name was never put on it, make it better and put it on the internet for free.
+So here's the policy: **honour people, respect them, and reward the work they put in.** Credit
+goes where it's earned, even to the ones who never credited you. And when good work was done for
+free but your name was left off it, don't steal it. Build it better, from scratch, and give it
+away free.
 
-I don't have an issue with people. But I've learned this the hard way: be careful who you're
-friends with. If you start seeing red flags, get out, or try your best to, before you're in too
-deep. It gets to a point where you're carrying so much stress, and they still complain. You give
-them everything and they still ask for more.
+That's Robin Hood, but justified. Nothing taken from anyone. Everything given back.
 
-And in my experience, "I forgot" isn't always forgetting. Sometimes it's used as a weapon, to
-attack people. The ones who do that end up shooting themselves in the foot, and losing the people
-who stood by them.
+One more lesson, learned the hard way: be careful who you call a friend. A friend of mine (not
+Mr S) has made me cry four times. The last time, he went weeks without speaking to me, then out
+of nowhere told me he "knows what I did." If you start seeing red flags, get out before you're in
+too deep. Some people will take everything you give and still ask for more.
+
+And in my experience, "I forgot" isn't always forgetting. Sometimes it's used as a weapon. People
+who do that end up shooting themselves in the foot.
 
 This is me, signing off. Thank you very much.
 

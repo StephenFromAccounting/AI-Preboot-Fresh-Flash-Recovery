@@ -223,7 +223,8 @@ the tool lists before charging customers.
 ### 🏹 Our Policy (Robin Hood, but justified)
 
 I helped build the original. Late nights, a crying baby, and enough coffee to keep a server room awake.
-So I'm giving the work away free. No contractor badge, no "authorised personnel", no trade secret.
+So I'm giving the work away free. It's completely new code, not based on anything or anyone, just
+an idea. No contractor badge, no "authorised personnel", no trade secret.
 Everybody deserves a piece of what was meant to be free.
 
 Apparently not everything is about money. Funny how some people will trade a friendship for it

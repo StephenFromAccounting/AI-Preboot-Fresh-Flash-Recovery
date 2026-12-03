@@ -222,30 +222,14 @@ the tool lists before charging customers.
 
 ### 🏹 Our Policy (Robin Hood, but justified)
 
-Mr S and I had sleepless nights on this. Only one of us seems to remember how much coffee we
-drank and how late we went to bed. Sometimes the baby was crying, and I couldn't take that sound
-for long. All the best to the parents out there.
+I helped build the original. Late nights, a crying baby, and enough coffee to keep a server room awake.
+So I'm giving the work away free. No contractor badge, no "authorised personnel", no trade secret.
+Everybody deserves a piece of what was meant to be free.
 
-Long story short: Mr S and I put the original idea together, an all-in-one recovery stick, and
-Mr S decided to commit. Literally. I also know some of his code doesn't quite work. Not that I'm
-going to tell him which part.
+Apparently not everything is about money. Funny how some people will trade a friendship for it
+and call it a licence. In the end, I was just competition.
 
-So here's the policy: **honour people, respect them, and reward the work they put in.** Credit
-goes where it's earned, even to the ones who never credited you. And when good work was done for
-free but your name was left off it, don't steal it. Build it better, from scratch, and give it
-away free.
-
-That's Robin Hood, but justified. Nothing taken from anyone. Everything given back.
-
-One more lesson, learned the hard way: be careful who you call a friend. A friend of mine (not
-Mr S) has made me cry four times. The last time, he went weeks without speaking to me, then out
-of nowhere told me he "knows what I did." If you start seeing red flags, get out before you're in
-too deep. Some people will take everything you give and still ask for more.
-
-And in my experience, "I forgot" isn't always forgetting. Sometimes it's used as a weapon. People
-who do that end up shooting themselves in the foot.
-
-This is me, signing off. Thank you very much.
+Fair enough. The competition is here, and it's free.
 
 — Josiah Ball
 
